@@ -3,17 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Матрица → Сердечко</title>
+  <title>Матрица → Сердце</title>
   <style>
     body {
       margin: 0;
       height: 100vh;
       background: #000;
-      font-family: monospace;
-      color: #0f0;
       overflow: hidden;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
     }
@@ -21,38 +18,33 @@
     canvas {
       position: absolute;
       inset: 0;
-      z-index: 1;
-    }
-
-    .container {
-      z-index: 10;
-      text-align: center;
-    }
-
-    h1 {
-      color: #0f3;
-      text-shadow: 0 0 10px #0f3;
-      margin-bottom: 2rem;
-      font-size: 3.2rem;
-      opacity: 0.9;
     }
 
     button {
-      padding: 16px 48px;
-      font-size: 1.5rem;
+      position: relative;
+      z-index: 10;
+      padding: 20px 60px;
+      font-size: 1.8rem;
       background: #000;
       color: #0f0;
       border: 2px solid #0f0;
       border-radius: 12px;
       cursor: pointer;
-      transition: all 0.3s;
-      box-shadow: 0 0 20px rgba(0,255,0,0.3);
+      font-family: monospace;
+      transition: all 0.4s ease;
+      box-shadow: 0 0 30px rgba(0,255,0,0.4);
     }
 
     button:hover {
       background: #0f03;
-      box-shadow: 0 0 40px rgba(0,255,0,0.6);
-      transform: scale(1.08);
+      box-shadow: 0 0 60px rgba(0,255,0,0.7);
+      transform: scale(1.1);
+    }
+
+    button.hidden {
+      opacity: 0;
+      transform: scale(0.6);
+      pointer-events: none;
     }
 
     #heart {
@@ -61,14 +53,13 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 180px;
+      font-size: 220px;
       color: #ff3366;
-      text-shadow: 0 0 40px #ff3366, 0 0 80px #ff3366;
+      text-shadow: 0 0 60px #ff3366, 0 0 120px #ff3366;
       pointer-events: none;
       opacity: 0;
-      transition: opacity 1.5s ease;
+      transition: opacity 1.8s ease;
       z-index: 5;
-      user-select: none;
     }
   </style>
 </head>
@@ -76,29 +67,24 @@
 
 <canvas id="c"></canvas>
 
-<div class="container">
-  <h1>Нажми и посмотри магию</h1>
-  <button onclick="startMatrixAndHeart()">Запустить</button>
-</div>
+<button id="startBtn" onclick="start()">▶</button>
 
 <div id="heart">💜</div>
 
 <script>
-// ---------------------- Матрица ----------------------
 const canvas = document.getElementById('c');
 const ctx = canvas.getContext('2d');
 
 canvas.height = window.innerHeight;
 canvas.width = window.innerWidth;
 
-const chars = '01アイウエオカキクケコサシスセソタチツテトナ二ヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ@#$%^&*';
-const fontSize = 16;
+const chars = '01アイウエオカキクケコサシスセソタチツテトナ二ヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン@#$%^&*';
+const fontSize = 18;
 const columns = canvas.width / fontSize;
-
 const drops = Array(Math.floor(columns)).fill(1);
 
-function drawMatrix() {
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+function draw() {
+  ctx.fillStyle = 'rgba(0,0,0,0.06)';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
   ctx.fillStyle = '#0f0';
@@ -111,14 +97,13 @@ function drawMatrix() {
 
     ctx.fillText(text, x, y);
 
-    if (y > canvas.height && Math.random() > 0.975) {
+    if (y > canvas.height && Math.random() > 0.975)
       drops[i] = 0;
-    }
+
     drops[i]++;
   }
 }
 
-// ---------------------- Сердечко ----------------------
 function showHeart() {
   document.getElementById('heart').style.opacity = '1';
 }
@@ -127,32 +112,29 @@ function hideHeart() {
   document.getElementById('heart').style.opacity = '0';
 }
 
-// ---------------------- Основная анимация ----------------------
-let matrixInterval;
+let interval;
 
-function startMatrixAndHeart() {
-  // если уже запущено — перезапускаем
-  clearInterval(matrixInterval);
+function start() {
+  const btn = document.getElementById('startBtn');
+  btn.classList.add('hidden');
+
+  clearInterval(interval);
   hideHeart();
 
-  // запускаем матрицу
-  matrixInterval = setInterval(drawMatrix, 40);
+  interval = setInterval(draw, 35);
 
-  // через 3 секунды показываем сердечко и замедляем матрицу
   setTimeout(() => {
     showHeart();
-    clearInterval(matrixInterval);
-    matrixInterval = setInterval(drawMatrix, 80); // замедляем
-  }, 3200);
+    clearInterval(interval);
+    interval = setInterval(draw, 70);
+  }, 3000);
 
-  // через 7 секунд убираем сердечко и останавливаем матрицу
   setTimeout(() => {
     hideHeart();
-    clearInterval(matrixInterval);
-  }, 7000);
+    clearInterval(interval);
+  }, 6800);
 }
 
-// адаптация под размер окна
 window.addEventListener('resize', () => {
   canvas.height = window.innerHeight;
   canvas.width = window.innerWidth;
